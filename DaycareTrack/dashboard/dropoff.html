@@ -334,8 +334,9 @@
     function recordDropOff(event) {
       event.preventDefault();
       const childId = document.getElementById("childSelect").value;
-      const date = document.getElementById("dropDate").value;
+      const date = new Date().toISOString().slice(0, 10);
       const time = getCurrentTime();
+      document.getElementById("dropDate").value = date;
       document.getElementById("dropTime").value = time;
       const staffName = document.getElementById("staffName").value.trim();
 
