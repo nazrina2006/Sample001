@@ -1,2 +1,3 @@
 record_id,child_id,date,drop_off_time,drop_off_by,pickup_time,picked_up_by,status,notes
 R-00001,C-0001,2026-12-31,08:30,Sarah Watson,17:05,John Watson,Checked Out,Dropped off happy | Pickup: Picked up on time
+R-00002,C-0002,2026-12-31,08:45,Mei Chen,16:35,David Chen,Checked Out,Checked in | Pickup: Picked up
