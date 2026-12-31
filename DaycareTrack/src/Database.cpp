@@ -39,22 +39,23 @@ bool Database::execute(const std::string& sql) const {
 
 bool Database::initializeSchema() {
     const std::string schema = R"SQL(
+        CREATE TABLE IF NOT EXISTS administrators (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            full_name TEXT
+        );
+
         CREATE TABLE IF NOT EXISTS children (
             id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             age INTEGER NOT NULL,
             dob TEXT,
             room TEXT,
+            parent_name TEXT,
+            contact_number TEXT,
             address TEXT,
             notes TEXT
-        );
-
-        CREATE TABLE IF NOT EXISTS parents (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            child_id TEXT NOT NULL,
-            name TEXT NOT NULL,
-            contact_number TEXT,
-            FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
         );
 
         CREATE TABLE IF NOT EXISTS authorised_persons (
@@ -66,16 +67,26 @@ bool Database::initializeSchema() {
             FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
         );
 
-        CREATE TABLE IF NOT EXISTS attendance_records (
+        CREATE TABLE IF NOT EXISTS drop_off_records (
             record_id TEXT PRIMARY KEY,
             child_id TEXT NOT NULL,
-            date TEXT NOT NULL,
+            drop_off_date TEXT NOT NULL,
             drop_off_time TEXT NOT NULL,
-            drop_off_by TEXT NOT NULL,
-            pickup_time TEXT,
-            picked_up_by TEXT,
-            status TEXT NOT NULL,
+            staff_name TEXT NOT NULL,
             notes TEXT,
+            FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
+        );
+
+        CREATE TABLE IF NOT EXISTS pickup_records (
+            pickup_id TEXT PRIMARY KEY,
+            drop_off_record_id TEXT NOT NULL,
+            child_id TEXT NOT NULL,
+            pickup_date TEXT NOT NULL,
+            pickup_time TEXT NOT NULL,
+            picked_up_by TEXT NOT NULL,
+            relationship TEXT NOT NULL,
+            notes TEXT,
+            FOREIGN KEY (drop_off_record_id) REFERENCES drop_off_records(record_id) ON DELETE CASCADE,
             FOREIGN KEY (child_id) REFERENCES children(id) ON DELETE CASCADE
         );
     )SQL";
