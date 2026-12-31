@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaycareTrack — Child Drop-Off</title>
+  <style>
+    :root {
+      --blue-900: #0f2a5c;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --white: #ffffff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --red-100: #fee2e2;
+      --red-700: #b91c1c;
+      --green-100: #dcfce7;
+      --green-700: #15803d;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: var(--white); display: grid; place-items: center;
+      font-weight: 700; font-size: 18px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; color: var(--blue-900); }
+    .brand p { font-size: 12px; color: var(--slate-500); }
+
+    .app-shell { display: flex; min-height: calc(100vh - 73px); }
+
+    .sidebar {
+      width: 240px;
+      background: var(--white);
+      border-right: 1px solid var(--slate-200);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600;
+      color: var(--slate-700); text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .nav-item.active { background: var(--blue-600); color: var(--white); }
+
+    .container {
+      flex: 1;
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--slate-200); }
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--blue-50);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 16px 20px;
+    }
+    .card-header h2 { font-size: 16px; font-weight: 700; color: var(--blue-900); }
+    .card-header p { font-size: 12.5px; color: var(--slate-500); margin-top: 2px; }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      color: var(--slate-900);
+      background: var(--white);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--blue-600); color: var(--white); width: 100%; }
+    .btn-primary:hover { background: var(--blue-700); }
+
+    .alert-success {
+      background: var(--green-100); color: var(--green-700);
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; display: none;
+    }
+    .alert-error {
+      background: var(--red-100); color: var(--red-700);
+      padding: 10px 12px; border-radius: 8px;
+      font-size: 12.5px; font-weight: 600; display: none;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    thead th {
+      background: var(--blue-50); color: var(--blue-900);
+      font-weight: 600; padding: 12px 16px;
+      border-bottom: 1px solid var(--blue-100);
+    }
+    tbody td { padding: 13px 16px; border-bottom: 1px solid var(--slate-100); }
+    tbody tr:hover { background: var(--slate-50); }
+
+    .child-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: var(--blue-700);
+      background: var(--blue-50); padding: 2px 7px;
+      border-radius: 5px; font-weight: 600;
+    }
+
+    .badge-in {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      background: var(--blue-100); color: var(--blue-700);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--slate-500);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DT</div>
+      <div>
+        <h1>DaycareTrack</h1>
+        <p>Child Drop-Off Check-In</p>
+      </div>
+    </div>
+    <a href="index.html" class="btn" style="border-color: var(--blue-100); color: var(--blue-700); text-decoration: none;">Back to Dashboard</a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="nav-item" href="index.html">Dashboard</a>
+      <a class="nav-item" href="index.html">Child Registration</a>
+      <a class="nav-item" href="authorised.html">Authorised Persons</a>
+      <a class="nav-item active" href="dropoff.html">Drop-off</a>
+      <a class="nav-item" href="index.html">Pickup</a>
+      <a class="nav-item" href="index.html">Daily Logs</a>
+      <a class="nav-item" href="index.html">Reports</a>
+    </aside>
+
+    <main class="container">
+      <!-- Drop-Off Form -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Record Child Drop-Off</h2>
+          <p>Select a registered child and record arrival date &amp; time</p>
+        </div>
+        <form class="card-body" onsubmit="recordDropOff(event)">
+          <div class="alert-success" id="successMsg">Drop-off recorded successfully.</div>
+          <div class="alert-error" id="errorMsg"></div>
+
+          <div class="field">
+            <label for="childSelect">Select Registered Child</label>
+            <select id="childSelect" class="select" onchange="onChildSelect()" required></select>
+          </div>
+
+          <div id="childDetailsBox" style="display:none; background:var(--blue-50); border:1px solid var(--blue-100); border-radius:8px; padding:12px 14px; font-size:13px;">
+            <div style="font-weight:700; color:var(--blue-900); margin-bottom:4px;">Selected Child Details</div>
+            <div><strong>Name:</strong> <span id="detailName">—</span></div>
+            <div><strong>Age:</strong> <span id="detailAge">—</span></div>
+            <div><strong>Parent Name:</strong> <span id="detailParent">—</span></div>
+          </div>
+
+          <div class="field">
+            <label for="dropDate">Drop-Off Date</label>
+            <input type="date" id="dropDate" class="input" required />
+          </div>
+
+          <div class="field">
+            <label for="dropTime">Drop-Off Time (auto-recorded on confirm)</label>
+            <input type="time" id="dropTime" class="input" required />
+          </div>
+
+          <div class="field">
+            <label for="staffName">Staff Name</label>
+            <input type="text" id="staffName" class="input" placeholder="Staff member handling drop-off" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Confirm Drop-Off</button>
+        </form>
+      </section>
+
+      <!-- Today's Drop-Offs Table -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Recorded Drop-Offs</h2>
+          <p>Children checked in for <span id="selectedDateLabel"></span></p>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Child ID</th>
+                <th>Child Name</th>
+                <th>Date</th>
+                <th>Drop-Off Time</th>
+                <th>Staff Name</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dropOffTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CHILDREN_KEY = "daycaretrack_children";
+    const RECORDS_KEY = "daycaretrack_records";
+
+    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const currentTime = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+    document.getElementById("dropDate").value = today;
+    document.getElementById("dropTime").value = currentTime;
+    document.getElementById("selectedDateLabel").textContent = today;
+
+    let children = JSON.parse(localStorage.getItem(CHILDREN_KEY) || "[]");
+    let records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
+
+    function getCurrentTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function populateChildren() {
+      const sel = document.getElementById("childSelect");
+      if (!children.length) {
+        sel.innerHTML = `<option value="">No registered children found</option>`;
+        return;
+      }
+      sel.innerHTML = `<option value="">-- Select a child --</option>` +
+        children.map(c => `<option value="${c.id}">${c.id} — ${c.name}</option>`).join("");
+    }
+
+    function onChildSelect() {
+      const childId = document.getElementById("childSelect").value;
+      const box = document.getElementById("childDetailsBox");
+      const child = children.find(c => c.id === childId);
+      if (!child) {
+        box.style.display = "none";
+        return;
+      }
+      document.getElementById("detailName").textContent = child.name;
+      document.getElementById("detailAge").textContent = child.age + " yrs";
+      document.getElementById("detailParent").textContent = (child.guardians && child.guardians.length) ? child.guardians[0] : (child.emergency || "—");
+      box.style.display = "block";
+    }
+
+    function recordDropOff(event) {
+      event.preventDefault();
+      const childId = document.getElementById("childSelect").value;
+      const date = document.getElementById("dropDate").value;
+      const time = getCurrentTime();
+      document.getElementById("dropTime").value = time;
+      const staffName = document.getElementById("staffName").value.trim();
+
+      const errEl = document.getElementById("errorMsg");
+      const okEl = document.getElementById("successMsg");
+      errEl.style.display = "none";
+      okEl.style.display = "none";
+
+      if (!childId) {
+        errEl.textContent = "Please select a registered child.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      const alreadyIn = records.some(r => r.childId === childId && r.date === date && r.status === "Checked In");
+      if (alreadyIn) {
+        const child = children.find(c => c.id === childId);
+        errEl.textContent = `${child ? child.name : childId} is already checked in and currently at daycare.`;
+        errEl.style.display = "block";
+        return;
+      }
+
+      const child = children.find(c => c.id === childId);
+      records.push({
+        recordId: "R-" + String(records.length + 1).padStart(5, "0"),
+        childId,
+        childName: child ? child.name : childId,
+        date,
+        dropOffTime: time,
+        dropOffBy: staffName,
+        staffName,
+        pickupTime: "",
+        pickedUpBy: "",
+        status: "Checked In"
+      });
+
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+      okEl.style.display = "block";
+      setTimeout(() => { okEl.style.display = "none"; }, 3000);
+      document.getElementById("staffName").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      const date = document.getElementById("dropDate").value || today;
+      document.getElementById("selectedDateLabel").textContent = date;
+      const tbody = document.getElementById("dropOffTableBody");
+      const list = records.filter(r => r.date === date);
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No drop-offs recorded for ${date}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td><span class="child-id">${r.childId}</span></td>
+          <td><strong>${r.childName || r.childId}</strong></td>
+          <td>${r.date}</td>
+          <td>${r.dropOffTime}</td>
+          <td>${r.staffName || r.dropOffBy}</td>
+          <td><span class="badge-in">${r.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("dropDate").addEventListener("change", renderTable);
+    populateChildren();
+    renderTable();
+  </script>
+</body>
+</html>

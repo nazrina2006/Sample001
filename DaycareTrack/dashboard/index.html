@@ -682,9 +682,15 @@
 
     let currentTab = "attendance";
 
-    const children = [];
+    const CHILDREN_KEY = "daycaretrack_children";
+    const RECORDS_KEY = "daycaretrack_records";
+    const children = JSON.parse(localStorage.getItem(CHILDREN_KEY) || "[]");
+    const records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
 
-    const records = [];
+    function saveSharedData() {
+      localStorage.setItem(CHILDREN_KEY, JSON.stringify(children));
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+    }
 
     function nowTime() {
       const d = new Date();
@@ -701,8 +707,7 @@
       } else if (section === "authorised") {
         window.location.href = "authorised.html";
       } else if (section === "dropoff") {
-        switchTab("attendance");
-        openModal("dropOffModal");
+        window.location.href = "dropoff.html";
       } else if (section === "pickup") {
         switchTab("attendance");
         const checkedIn = records.find(r => r.date === today && r.status === "Checked In");
@@ -814,6 +819,7 @@
         address,
         notes: dob ? `DOB: ${dob}${address ? " | " + address : ""}` : address
       });
+      saveSharedData();
       closeModal("registerModal");
       render();
     }
@@ -838,6 +844,7 @@
 
       const nextRec = "R-" + String(records.length + 1).padStart(5, "0");
       records.push({ recordId: nextRec, childId, date: today, dropOffTime: time, dropOffBy: by, pickupTime: "", pickedUpBy: "", status: "Checked In" });
+      saveSharedData();
       closeModal("dropOffModal");
       render();
     }
@@ -861,6 +868,7 @@
         rec.pickedUpBy = by;
         rec.status = "Checked Out";
       }
+      saveSharedData();
       closeModal("pickupModal");
       render();
     }
