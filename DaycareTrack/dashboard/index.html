@@ -792,26 +792,49 @@
       openModal("pickupModal");
     }
 
+    function isValidPhone(phone) {
+      const digits = phone.replace(/\D/g, "");
+      return digits.length >= 7 && digits.length <= 15;
+    }
+
     function submitRegister() {
       const name = document.getElementById("regName").value.trim();
-      if (!name) return;
       const age = parseInt(document.getElementById("regAge").value || "0", 10);
       const dob = document.getElementById("regDob").value;
       const parentName = document.getElementById("regParent").value.trim();
       const contact = document.getElementById("regContact").value.trim();
       const address = document.getElementById("regAddress").value.trim();
 
-      const nextId = "C-" + String(children.length + 1).padStart(4, "0");
+      if (!name || !dob || !parentName || !contact || !address) {
+        alert("Please fill in all required child registration fields.");
+        return;
+      }
+      if (isNaN(age) || age < 0 || age > 12) {
+        alert("Please enter a valid age between 0 and 12.");
+        return;
+      }
+      if (!isValidPhone(contact)) {
+        alert("Please enter a valid contact number (7 to 15 digits).");
+        return;
+      }
+
+      let seq = children.length + 1;
+      let nextId = "C-" + String(seq).padStart(4, "0");
+      while (children.some(c => c.id === nextId)) {
+        seq++;
+        nextId = "C-" + String(seq).padStart(4, "0");
+      }
+
       children.push({
         id: nextId,
         name,
         age,
         dob,
         room: "General",
-        guardians: parentName ? [parentName] : [],
-        emergency: contact ? `${parentName} (${contact})` : parentName,
+        guardians: [parentName],
+        emergency: `${parentName} (${contact})`,
         address,
-        notes: dob ? `DOB: ${dob}${address ? " | " + address : ""}` : address
+        notes: `DOB: ${dob} | ${address}`
       });
       saveSharedData();
       closeModal("registerModal");
