@@ -662,6 +662,20 @@
     </div>
   </div>
 
+  <!-- Child Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="profileTitle">Child Profile</h2>
+        <button class="modal-close" onclick="closeModal('profileModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="profileBody" style="gap: 16px;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeModal('profileModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById("todayDatePill").textContent = "Today: " + today;
@@ -728,6 +742,43 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
+    }
+
+    function openProfile(childId) {
+      const c = children.find(x => x.id === childId);
+      if (!c) return;
+      const storedAuth = JSON.parse(localStorage.getItem("daycaretrack_authorised_persons") || "[]")
+        .filter(p => p.childId.toUpperCase() === c.id.toUpperCase());
+
+      const authItems = [
+        ...c.guardians.map(g => `<li><strong>${g}</strong> <span style="color:var(--slate-500);">(Parent / Registered Guardian)</span></li>`),
+        ...storedAuth.map(p => `<li><strong>${p.name}</strong> <span style="color:var(--slate-500);">(${p.relationship} • ${p.contact})</span></li>`)
+      ];
+
+      document.getElementById("profileTitle").textContent = `${c.name} (${c.id})`;
+      document.getElementById("profileBody").innerHTML = `
+        <div style="background:var(--blue-50); border:1px solid var(--blue-100); border-radius:8px; padding:12px 14px;">
+          <div style="font-size:12px; font-weight:700; color:var(--blue-900); text-transform:uppercase; margin-bottom:6px;">Personal Information</div>
+          <div style="font-size:13.5px; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px;">
+            <div><strong>Child ID:</strong> ${c.id}</div>
+            <div><strong>Age:</strong> ${c.age} yrs</div>
+            <div><strong>Date of Birth:</strong> ${c.dob || "—"}</div>
+            <div><strong>Room:</strong> ${c.room || "General"}</div>
+            <div style="grid-column:1/-1;"><strong>Address:</strong> ${c.address || "—"}</div>
+          </div>
+        </div>
+        <div style="background:var(--slate-50); border:1px solid var(--slate-200); border-radius:8px; padding:12px 14px;">
+          <div style="font-size:12px; font-weight:700; color:var(--blue-900); text-transform:uppercase; margin-bottom:6px;">Parent &amp; Contact Details</div>
+          <div style="font-size:13.5px;">
+            <div><strong>Parent / Emergency:</strong> ${c.emergency || "—"}</div>
+          </div>
+        </div>
+        <div style="background:var(--white); border:1px solid var(--slate-200); border-radius:8px; padding:12px 14px;">
+          <div style="font-size:12px; font-weight:700; color:var(--blue-900); text-transform:uppercase; margin-bottom:6px;">Authorised Pickup Persons</div>
+          ${authItems.length ? `<ul style="padding-left:18px; font-size:13.5px; display:flex; flex-direction:column; gap:4px;">${authItems.join("")}</ul>` : `<div style="font-size:13px; color:var(--slate-500);">No authorised pickup persons listed.</div>`}
+        </div>
+      `;
+      openModal("profileModal");
     }
 
     function openPickup(childId) {
@@ -872,7 +923,7 @@
       const filteredChildren = children.filter(c => !q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.room.toLowerCase().includes(q));
       dirBody.innerHTML = filteredChildren.length ? filteredChildren.map(c => `<tr>
         <td><span class="child-id">${c.id}</span></td>
-        <td><strong>${c.name}</strong></td>
+        <td><a href="#" onclick="openProfile('${c.id}'); return false;" style="color:var(--blue-700); font-weight:600; text-decoration:none;">${c.name}</a></td>
         <td>${c.age}</td>
         <td>${c.room}</td>
         <td>${c.guardians.join(", ")}</td>
