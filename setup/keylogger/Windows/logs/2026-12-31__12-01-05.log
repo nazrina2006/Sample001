@@ -12,4 +12,5 @@ nazrinasait7[RSHIFT]2h[BACKSPACE]gmail.com
 prompt[CAPSLOCK]C[CAPSLOCK]reate_a_child_dro-off_page_where_daycare_staff_ac[BACKSPACE][BACKSPACE]can_select_a_registered_student_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]child_and_record_the_drop_o[BACKSPACE][BACKSPACE]-off_date_ab[BACKSPACE]nd_time
 prompt11[CAPSLOCK]A[CAPSLOCK]uti[BACKSPACE]omatically_record_the_current_date_and_time_whw[BACKSPACE]enever_a_child_is_de[BACKSPACE]ropped_off.
 prompt12[CAPSLOCK]C[CAPSLOCK]reate_a_pickup_page_where_staff_can_serach_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]arch_g[BACKSPACE]for_a_child_using_the_[CAPSLOCK]C[CAPSLOCK]hild_[CAPSLOCK]ID_[CAPSLOCK]or_child[RSHIFT]'[BACKSPACE]'s_name.prompt13[CAPSLOCK]B[CAPSLOCK]ed[BACKSPACE]fore_confirming_pickup,_verify_that_the_person_collecting_the_child_is_listed_as_an_authorised_persi[BACKSPACE]on.
-prompt14
+prompt14[CAPSLOCK]R[CAPSLOCK]ecord_the_pickup_person_[BACKSPACE][RSHIFT]'[BACKSPACE]'s_name.re[BACKSPACE][BACKSPACE]n_[BACKSPACE][BACKSPACE][BACKSPACE],_realationship,_pickup_date_and_exact_pickup_time._[CAPSLOCK]P[CAPSLOCK]revent_pickup_confirmation_if_t[BACKSPACE]he_[BACKSPACE][BACKSPACE][BACKSPACE]the_perts[BACKSPACE][BACKSPACE]son_is_not_authoru[BACKSPACE]ised.
+prompt15
