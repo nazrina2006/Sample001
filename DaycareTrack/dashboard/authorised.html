@@ -155,6 +155,12 @@
     }
     .btn-primary { background: var(--blue-600); color: var(--white); width: 100%; }
     .btn-primary:hover { background: var(--blue-700); }
+    .btn-edit-sm {
+      background: var(--blue-50); color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      padding: 5px 10px; font-size: 12px; border-radius: 6px;
+      margin-right: 6px;
+    }
     .btn-danger-sm {
       background: var(--red-100); color: var(--red-700);
       padding: 5px 10px; font-size: 12px; border-radius: 6px;
@@ -255,7 +261,8 @@
             <input type="text" id="idNote" class="input" placeholder="e.g., Driver's License verified" />
           </div>
 
-          <button type="submit" class="btn btn-primary">Register Authorised Person</button>
+          <button type="submit" id="submitBtn" class="btn btn-primary">Register Authorised Person</button>
+          <button type="button" id="cancelEditBtn" class="btn" style="display:none; width:100%; border-color:var(--slate-200); color:var(--slate-700);" onclick="cancelEdit()">Cancel Edit</button>
         </form>
       </section>
 
@@ -290,6 +297,7 @@
   <script>
     const STORAGE_KEY = "daycaretrack_authorised_persons";
     let authorisedList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let editingId = null;
 
     function saveList() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(authorisedList));
@@ -305,24 +313,55 @@
 
       if (!childId || !name || !contact) return;
 
-      authorisedList.push({
-        id: Date.now().toString(),
-        childId,
-        name,
-        relationship,
-        contact,
-        note
-      });
+      const msg = document.getElementById("successMsg");
+      if (editingId) {
+        const idx = authorisedList.findIndex(p => p.id === editingId);
+        if (idx !== -1) {
+          authorisedList[idx] = { id: editingId, childId, name, relationship, contact, note };
+        }
+        msg.textContent = "Authorised person updated successfully.";
+        cancelEdit();
+      } else {
+        authorisedList.push({
+          id: Date.now().toString(),
+          childId,
+          name,
+          relationship,
+          contact,
+          note
+        });
+        msg.textContent = "Authorised person added successfully.";
+        event.target.reset();
+      }
 
       saveList();
-      event.target.reset();
-      const msg = document.getElementById("successMsg");
       msg.style.display = "block";
       setTimeout(() => { msg.style.display = "none"; }, 3000);
       renderList();
     }
 
+    function editPerson(id) {
+      const person = authorisedList.find(p => p.id === id);
+      if (!person) return;
+      editingId = id;
+      document.getElementById("childIdInput").value = person.childId;
+      document.getElementById("personName").value = person.name;
+      document.getElementById("relationship").value = person.relationship;
+      document.getElementById("contactNumber").value = person.contact;
+      document.getElementById("idNote").value = person.note || "";
+      document.getElementById("submitBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").style.display = "block";
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.querySelector("form.card-body").reset();
+      document.getElementById("submitBtn").textContent = "Register Authorised Person";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
     function removePerson(id) {
+      if (editingId === id) cancelEdit();
       authorisedList = authorisedList.filter(p => p.id !== id);
       saveList();
       renderList();
@@ -348,7 +387,10 @@
           <td>${p.relationship}</td>
           <td>${p.contact}</td>
           <td>${p.note || "—"}</td>
-          <td><button class="btn btn-danger-sm" onclick="removePerson('${p.id}')">Remove</button></td>
+          <td>
+            <button class="btn btn-edit-sm" onclick="editPerson('${p.id}')">Edit</button>
+            <button class="btn btn-danger-sm" onclick="removePerson('${p.id}')">Remove</button>
+          </td>
         </tr>
       `).join("");
     }
