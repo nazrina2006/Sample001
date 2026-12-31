@@ -709,13 +709,7 @@
       } else if (section === "dropoff") {
         window.location.href = "dropoff.html";
       } else if (section === "pickup") {
-        switchTab("attendance");
-        const checkedIn = records.find(r => r.date === today && r.status === "Checked In");
-        if (checkedIn) {
-          openPickup(checkedIn.childId);
-        } else {
-          alert("No children are currently checked in for pickup.");
-        }
+        window.location.href = "pickup.html";
       } else if (section === "logs") {
         switchTab("attendance");
       } else if (section === "reports") {
