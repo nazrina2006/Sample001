@@ -411,24 +411,24 @@
     <!-- KPI Summary -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Registered Children</div>
+        <div class="kpi-label">Total Registered Children</div>
         <div class="kpi-value" id="kpiTotal">0</div>
         <div class="kpi-sub">Active roster</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Currently Checked In</div>
-        <div class="kpi-value" id="kpiCheckedIn">0</div>
-        <div class="kpi-sub">In care right now</div>
+        <div class="kpi-label">Today's Drop-Offs</div>
+        <div class="kpi-value" id="kpiDropOffs">0</div>
+        <div class="kpi-sub">Checked in today</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Checked Out Today</div>
+        <div class="kpi-label">Completed Pickups</div>
         <div class="kpi-value" id="kpiCheckedOut">0</div>
         <div class="kpi-sub">Picked up by guardians</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Not Checked In Yet</div>
-        <div class="kpi-value" id="kpiPending">0</div>
-        <div class="kpi-sub">Expected / absent today</div>
+        <div class="kpi-label">Currently at Daycare</div>
+        <div class="kpi-value" id="kpiCheckedIn">0</div>
+        <div class="kpi-sub">In care right now</div>
       </div>
     </section>
 
@@ -598,16 +598,9 @@
 
     let currentTab = "attendance";
 
-    const children = [
-      { id: "C-0001", name: "Emma Watson", age: 4, room: "Pre-K", guardians: ["Sarah Watson", "John Watson"], emergency: "Sarah Watson 555-0199", notes: "Peanut allergy" },
-      { id: "C-0002", name: "Liam Chen", age: 3, room: "Toddlers", guardians: ["Mei Chen", "David Chen"], emergency: "Mei Chen 555-0142", notes: "None" },
-      { id: "C-0003", name: "Sophia Patel", age: 5, room: "Kindergarten", guardians: ["Anita Patel", "Raj Patel"], emergency: "Anita Patel 555-0177", notes: "Asthma inhaler in bag" }
-    ];
+    const children = [];
 
-    const records = [
-      { recordId: "R-00001", childId: "C-0001", date: today, dropOffTime: "08:30", dropOffBy: "Sarah Watson", pickupTime: "", pickedUpBy: "", status: "Checked In" },
-      { recordId: "R-00002", childId: "C-0002", date: today, dropOffTime: "08:45", dropOffBy: "David Chen", pickupTime: "16:15", pickedUpBy: "Mei Chen", status: "Checked Out" }
-    ];
+    const records = [];
 
     function nowTime() {
       const d = new Date();
@@ -727,14 +720,14 @@
       const statusFilter = document.getElementById("statusFilter").value;
 
       const todayRecords = records.filter(r => r.date === today);
+      const dropOffsCount = todayRecords.length;
       const checkedInCount = todayRecords.filter(r => r.status === "Checked In").length;
       const checkedOutCount = todayRecords.filter(r => r.status === "Checked Out").length;
-      const activeChildIds = new Set(todayRecords.map(r => r.childId));
 
       document.getElementById("kpiTotal").textContent = children.length;
-      document.getElementById("kpiCheckedIn").textContent = checkedInCount;
+      document.getElementById("kpiDropOffs").textContent = dropOffsCount;
       document.getElementById("kpiCheckedOut").textContent = checkedOutCount;
-      document.getElementById("kpiPending").textContent = Math.max(0, children.length - activeChildIds.size);
+      document.getElementById("kpiCheckedIn").textContent = checkedInCount;
 
       // Attendance Table
       const attBody = document.getElementById("attendanceBody");
