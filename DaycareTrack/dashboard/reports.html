@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaycareTrack — Daily Attendance Report</title>
+  <style>
+    :root {
+      --blue-900: #0f2a5c;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --white: #ffffff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --green-100: #dcfce7;
+      --green-700: #15803d;
+      --red-100: #fee2e2;
+      --red-700: #b91c1c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: var(--white); display: grid; place-items: center;
+      font-weight: 700; font-size: 18px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; color: var(--blue-900); }
+    .brand p { font-size: 12px; color: var(--slate-500); }
+
+    .app-shell { display: flex; min-height: calc(100vh - 73px); }
+
+    .sidebar {
+      width: 240px;
+      background: var(--white);
+      border-right: 1px solid var(--slate-200);
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 600;
+      color: var(--slate-700); text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .nav-item.active { background: var(--blue-600); color: var(--white); }
+
+    .container {
+      flex: 1;
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--slate-200); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border-top: 4px solid var(--blue-600);
+    }
+
+    .kpi-label { font-size: 13px; font-weight: 600; color: var(--slate-500); margin-bottom: 6px; }
+    .kpi-value { font-size: 30px; font-weight: 700; color: var(--blue-900); line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--slate-500); margin-top: 6px; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: var(--blue-50);
+      border-bottom: 1px solid var(--blue-100);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .card-header h2 { font-size: 16px; font-weight: 700; color: var(--blue-900); }
+    .card-header p { font-size: 12.5px; color: var(--slate-500); margin-top: 2px; }
+
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .input, .select {
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--slate-900);
+      background: var(--white);
+      outline: none;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--blue-600); color: var(--white); }
+    .btn-primary:hover { background: var(--blue-700); }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+    thead th {
+      background: var(--blue-50); color: var(--blue-900);
+      font-weight: 600; padding: 12px 16px;
+      border-bottom: 1px solid var(--blue-100);
+      white-space: nowrap;
+    }
+    tbody td { padding: 13px 16px; border-bottom: 1px solid var(--slate-100); }
+    tbody tr:hover { background: var(--slate-50); }
+
+    .child-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; color: var(--blue-700);
+      background: var(--blue-50); padding: 2px 7px;
+      border-radius: 5px; font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+    }
+    .badge-present { background: var(--blue-100); color: var(--blue-700); }
+    .badge-pickedup { background: var(--green-100); color: var(--green-700); }
+    .badge-absent { background: var(--red-100); color: var(--red-700); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--slate-500);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DT</div>
+      <div>
+        <h1>DaycareTrack</h1>
+        <p>Daily Attendance Report</p>
+      </div>
+    </div>
+    <a href="index.html" class="btn" style="border-color: var(--blue-100); color: var(--blue-700);">Back to Dashboard</a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="nav-item" href="index.html">Dashboard</a>
+      <a class="nav-item" href="index.html">Child Registration</a>
+      <a class="nav-item" href="authorised.html">Authorised Persons</a>
+      <a class="nav-item" href="dropoff.html">Drop-off</a>
+      <a class="nav-item" href="pickup.html">Pickup</a>
+      <a class="nav-item" href="logs.html">Daily Logs</a>
+      <a class="nav-item active" href="reports.html">Reports</a>
+    </aside>
+
+    <main class="container">
+      <!-- Summary KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Present (Checked In)</div>
+          <div class="kpi-value" id="countPresent">0</div>
+          <div class="kpi-sub">Currently at daycare</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Picked Up</div>
+          <div class="kpi-value" id="countPickedUp">0</div>
+          <div class="kpi-sub">Checked out by authorised person</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Absent</div>
+          <div class="kpi-value" id="countAbsent">0</div>
+          <div class="kpi-sub">No drop-off recorded</div>
+        </div>
+      </section>
+
+      <!-- Report Table -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Attendance Breakdown</h2>
+            <p>Status of every registered child for the selected date</p>
+          </div>
+          <div class="filters">
+            <input type="date" id="reportDate" class="input" onchange="renderReport()" />
+            <select id="statusFilter" class="select" onchange="renderReport()">
+              <option value="all">All Statuses</option>
+              <option value="Present">Present</option>
+              <option value="Picked Up">Picked Up</option>
+              <option value="Absent">Absent</option>
+            </select>
+            <button class="btn btn-primary" onclick="exportReportCsv()">Export CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Child ID</th>
+                <th>Child Name</th>
+                <th>Drop-Off Time</th>
+                <th>Pickup Time</th>
+                <th>Pickup Person</th>
+                <th>Attendance Status</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const CHILDREN_KEY = "daycaretrack_children";
+    const RECORDS_KEY = "daycaretrack_records";
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("reportDate").value = today;
+
+    function buildRows(date) {
+      const children = JSON.parse(localStorage.getItem(CHILDREN_KEY) || "[]");
+      const records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
+      const dayRecords = records.filter(r => r.date === date);
+
+      return children.map(c => {
+        const rec = [...dayRecords].reverse().find(r => r.childId === c.id);
+        let status = "Absent";
+        if (rec) {
+          status = rec.status === "Checked In" ? "Present" : "Picked Up";
+        }
+        return {
+          childId: c.id,
+          name: c.name,
+          dropOffTime: rec ? rec.dropOffTime : "—",
+          pickupTime: rec && rec.pickupTime ? rec.pickupTime : "—",
+          pickupPerson: rec && rec.pickedUpBy ? rec.pickedUpBy : "—",
+          status
+        };
+      });
+    }
+
+    function renderReport() {
+      const date = document.getElementById("reportDate").value || today;
+      const filter = document.getElementById("statusFilter").value;
+      const rows = buildRows(date);
+
+      document.getElementById("countPresent").textContent = rows.filter(r => r.status === "Present").length;
+      document.getElementById("countPickedUp").textContent = rows.filter(r => r.status === "Picked Up").length;
+      document.getElementById("countAbsent").textContent = rows.filter(r => r.status === "Absent").length;
+
+      const filtered = rows.filter(r => filter === "all" || r.status === filter);
+      const tbody = document.getElementById("reportTableBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No children match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const badgeClass = r.status === "Present"
+          ? "badge-present"
+          : (r.status === "Picked Up" ? "badge-pickedup" : "badge-absent");
+        return `
+          <tr>
+            <td><span class="child-id">${r.childId}</span></td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.dropOffTime}</td>
+            <td>${r.pickupTime}</td>
+            <td>${r.pickupPerson}</td>
+            <td><span class="badge ${badgeClass}">${r.status}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportReportCsv() {
+      const date = document.getElementById("reportDate").value || today;
+      const rows = buildRows(date);
+      const header = "child_id,child_name,date,drop_off_time,pickup_time,pickup_person,status\n";
+      const body = rows.map(r => `${r.childId},"${r.name}",${date},${r.dropOffTime},${r.pickupTime},"${r.pickupPerson}",${r.status}`).join("\n");
+      const blob = new Blob([header + body], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `daycare_attendance_report_${date}.csv`;
+      a.click();
+    }
+
+    renderReport();
+  </script>
+</body>
+</html>
