@@ -266,24 +266,31 @@
 
     const today = new Date().toISOString().slice(0, 10);
 
-    function getCurrentTime() {
+    function getExactTime() {
       const d = new Date();
-      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      return String(d.getHours()).padStart(2, "0") + ":" +
+             String(d.getMinutes()).padStart(2, "0") + ":" +
+             String(d.getSeconds()).padStart(2, "0");
     }
 
-    function isAuthorised(childId, personName) {
+    function findAuthorisedMatch(childId, personName) {
       const children = JSON.parse(localStorage.getItem(CHILDREN_KEY) || "[]");
       const authList = JSON.parse(localStorage.getItem(AUTH_KEY) || "[]");
       const child = children.find(c => c.id.toLowerCase() === childId.toLowerCase());
       const target = personName.trim().toLowerCase();
 
-      const fromChild = child && child.guardians ? child.guardians.some(g => g.toLowerCase() === target) : false;
-      const fromAuth = authList.some(p => p.childId.toLowerCase() === childId.toLowerCase() && p.name.toLowerCase() === target);
-      return fromChild || fromAuth;
+      const authMatch = authList.find(p => p.childId.toLowerCase() === childId.toLowerCase() && p.name.toLowerCase() === target);
+      if (authMatch) return { authorised: true, relationship: authMatch.relationship || "Authorised Person" };
+
+      const parentMatch = child && child.guardians ? child.guardians.some(g => g.toLowerCase() === target) : false;
+      if (parentMatch) return { authorised: true, relationship: "Parent" };
+
+      return { authorised: false, relationship: "" };
     }
 
     function confirmPickup(recordId, childId) {
       const input = document.getElementById("pickupBy_" + recordId);
+      const relSelect = document.getElementById("pickupRel_" + recordId);
       const pickedUpBy = input ? input.value.trim() : "";
       const errEl = document.getElementById("errorMsg");
       const okEl = document.getElementById("successMsg");
@@ -296,20 +303,24 @@
         return;
       }
 
-      if (!isAuthorised(childId, pickedUpBy)) {
-        errEl.textContent = `SECURITY ALERT: "${pickedUpBy}" is NOT on the authorised pickup list for ${childId}.`;
+      const match = findAuthorisedMatch(childId, pickedUpBy);
+      if (!match.authorised) {
+        errEl.textContent = `SECURITY ALERT: "${pickedUpBy}" is NOT on the authorised pickup list for ${childId}. Pickup prevented.`;
         errEl.style.display = "block";
         return;
       }
 
+      const relationship = (relSelect && relSelect.value) ? relSelect.value : match.relationship;
       const records = JSON.parse(localStorage.getItem(RECORDS_KEY) || "[]");
       const rec = records.find(r => r.recordId === recordId);
       if (rec) {
-        rec.pickupTime = getCurrentTime();
+        rec.pickupDate = today;
+        rec.pickupTime = getExactTime();
         rec.pickedUpBy = pickedUpBy;
+        rec.pickupRelationship = relationship;
         rec.status = "Checked Out";
         localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
-        okEl.textContent = `Pickup confirmed for ${rec.childName || childId} at ${rec.pickupTime} by ${pickedUpBy}.`;
+        okEl.textContent = `Pickup confirmed for ${rec.childName || childId} on ${rec.pickupDate} at ${rec.pickupTime} by ${pickedUpBy} (${relationship}).`;
         okEl.style.display = "block";
       }
       renderResults();
@@ -341,8 +352,19 @@
           ? `<span class="badge-in">Checked In</span>`
           : `<span class="badge-out">Checked Out (${r.pickupTime})</span>`;
         const inputCell = isCheckedIn
-          ? `<input type="text" id="pickupBy_${r.recordId}" class="input" style="padding:6px 10px; font-size:13px;" placeholder="Authorised person name" />`
-          : `<span>${r.pickedUpBy || "—"}</span>`;
+          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+               <input type="text" id="pickupBy_${r.recordId}" class="input" style="padding:6px 10px; font-size:13px; flex:1; min-width:140px;" placeholder="Authorised person name" />
+               <select id="pickupRel_${r.recordId}" class="input" style="padding:6px 8px; font-size:13px; width:auto;">
+                 <option value="">Auto Relationship</option>
+                 <option value="Parent">Parent</option>
+                 <option value="Grandparent">Grandparent</option>
+                 <option value="Sibling (Adult)">Sibling (Adult)</option>
+                 <option value="Aunt / Uncle">Aunt / Uncle</option>
+                 <option value="Family Friend">Family Friend</option>
+                 <option value="Nanny / Caregiver">Nanny / Caregiver</option>
+               </select>
+             </div>`
+          : `<span>${r.pickedUpBy || "—"}${r.pickupRelationship ? " (" + r.pickupRelationship + ")" : ""}</span>`;
         const actionCell = isCheckedIn
           ? `<button class="btn btn-primary" onclick="confirmPickup('${r.recordId}', '${r.childId}')">Confirm Pickup</button>`
           : `<span style="color:var(--slate-500); font-size:12px;">Completed</span>`;
