@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DaycareTrack — Daily Drop-Off & Pickup Dashboard</title>
+  <style>
+    :root {
+      --blue-900: #0f2a5c;
+      --blue-700: #1d4ed8;
+      --blue-600: #2563eb;
+      --blue-500: #3b82f6;
+      --blue-100: #dbeafe;
+      --blue-50: #eff6ff;
+      --white: #ffffff;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+      --green-100: #dcfce7;
+      --green-700: #15803d;
+      --red-100: #fee2e2;
+      --red-700: #b91c1c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--blue-900);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-pill {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      border: 1px solid var(--blue-100);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--blue-600);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--blue-700); }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--blue-700);
+      border-color: var(--blue-200, #bfdbfe);
+    }
+    .btn-outline:hover { background: var(--blue-50); }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 24px;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border-top: 4px solid var(--blue-600);
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--blue-900);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 6px;
+    }
+
+    /* Tabs & Controls */
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--white);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-500);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--white);
+      color: var(--blue-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input, .select {
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--slate-900);
+      background: var(--white);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13.5px;
+    }
+
+    thead th {
+      background: var(--blue-50);
+      color: var(--blue-900);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--blue-100);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-in {
+      background: var(--blue-100);
+      color: var(--blue-700);
+    }
+
+    .badge-out {
+      background: var(--green-100);
+      color: var(--green-700);
+    }
+
+    .badge-pending {
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .child-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--blue-700);
+      background: var(--blue-50);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 460px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      background: var(--blue-600);
+      color: var(--white);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 { font-size: 16px; font-weight: 600; }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+
+    .field .input, .field .select {
+      width: 100%;
+    }
+
+    .alert-error {
+      background: var(--red-100);
+      color: var(--red-700);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--slate-500);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DT</div>
+      <div>
+        <h1>DaycareTrack</h1>
+        <p>Daily Drop-Off &amp; Pickup Management</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="date-pill" id="todayDatePill"></span>
+      <button class="btn btn-outline" onclick="openModal('dropOffModal')">+ Record Drop-Off</button>
+      <button class="btn btn-primary" onclick="openModal('registerModal')">+ Register Child</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Children</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">Active roster</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Currently Checked In</div>
+        <div class="kpi-value" id="kpiCheckedIn">0</div>
+        <div class="kpi-sub">In care right now</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Checked Out Today</div>
+        <div class="kpi-value" id="kpiCheckedOut">0</div>
+        <div class="kpi-sub">Picked up by guardians</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Not Checked In Yet</div>
+        <div class="kpi-value" id="kpiPending">0</div>
+        <div class="kpi-sub">Expected / absent today</div>
+      </div>
+    </section>
+
+    <!-- Main Panel -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="tabs">
+          <button class="tab active" data-tab="attendance" onclick="switchTab('attendance')">Daily Attendance</button>
+          <button class="tab" data-tab="directory" onclick="switchTab('directory')">Children Directory</button>
+        </div>
+
+        <div class="filters">
+          <input type="text" id="searchInput" class="input" placeholder="Search child or guardian..." oninput="render()" />
+          <select id="statusFilter" class="select" onchange="render()">
+            <option value="all">All Statuses</option>
+            <option value="Checked In">Checked In</option>
+            <option value="Checked Out">Checked Out</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="exportCsv()">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="attendanceView">
+        <table>
+          <thead>
+            <tr>
+              <th>Child ID</th>
+              <th>Child Name</th>
+              <th>Room</th>
+              <th>Drop-Off</th>
+              <th>Dropped Off By</th>
+              <th>Pickup</th>
+              <th>Picked Up By</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody"></tbody>
+        </table>
+      </div>
+
+      <div class="table-wrap" id="directoryView" style="display:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Child ID</th>
+              <th>Name</th>
+              <th>Age</th>
+              <th>Room</th>
+              <th>Authorized Guardians</th>
+              <th>Emergency Contact</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="directoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Register Child Modal -->
+  <div class="modal-backdrop" id="registerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Register New Child</h2>
+        <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Child's Full Name</label>
+          <input type="text" id="regName" class="input" placeholder="e.g., Emma Watson" />
+        </div>
+        <div class="field">
+          <label>Age (years)</label>
+          <input type="number" id="regAge" class="input" min="0" max="12" value="4" />
+        </div>
+        <div class="field">
+          <label>Assigned Room</label>
+          <input type="text" id="regRoom" class="input" placeholder="e.g., Pre-K, Toddlers" />
+        </div>
+        <div class="field">
+          <label>Authorized Guardians (comma-separated)</label>
+          <input type="text" id="regGuardians" class="input" placeholder="e.g., Sarah Watson, John Watson" />
+        </div>
+        <div class="field">
+          <label>Emergency Contact</label>
+          <input type="text" id="regEmergency" class="input" placeholder="e.g., Sarah Watson 555-0199" />
+        </div>
+        <div class="field">
+          <label>Medical / Allergy Notes</label>
+          <input type="text" id="regNotes" class="input" placeholder="Optional" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('registerModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitRegister()">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drop-Off Modal -->
+  <div class="modal-backdrop" id="dropOffModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Record Drop-Off (Check-In)</h2>
+        <button class="modal-close" onclick="closeModal('dropOffModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error" id="dropOffError"></div>
+        <div class="field">
+          <label>Select Child</label>
+          <select id="dropChildId" class="select"></select>
+        </div>
+        <div class="field">
+          <label>Drop-Off Time</label>
+          <input type="time" id="dropTime" class="input" />
+        </div>
+        <div class="field">
+          <label>Dropped Off By</label>
+          <input type="text" id="dropBy" class="input" placeholder="Guardian name" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('dropOffModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitDropOff()">Check In</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pickup Modal -->
+  <div class="modal-backdrop" id="pickupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Record Pickup (Check-Out)</h2>
+        <button class="modal-close" onclick="closeModal('pickupModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-error" id="pickupError"></div>
+        <input type="hidden" id="pickupChildId" />
+        <div class="field">
+          <label>Child</label>
+          <input type="text" id="pickupChildName" class="input" disabled />
+        </div>
+        <div class="field">
+          <label>Authorized Guardians</label>
+          <input type="text" id="pickupAllowedList" class="input" disabled />
+        </div>
+        <div class="field">
+          <label>Pickup Time</label>
+          <input type="time" id="pickupTime" class="input" />
+        </div>
+        <div class="field">
+          <label>Picked Up By (must be authorized)</label>
+          <input type="text" id="pickupBy" class="input" placeholder="Enter guardian full name" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('pickupModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitPickup()">Verify &amp; Check Out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("todayDatePill").textContent = "Today: " + today;
+
+    let currentTab = "attendance";
+
+    const children = [
+      { id: "C-0001", name: "Emma Watson", age: 4, room: "Pre-K", guardians: ["Sarah Watson", "John Watson"], emergency: "Sarah Watson 555-0199", notes: "Peanut allergy" },
+      { id: "C-0002", name: "Liam Chen", age: 3, room: "Toddlers", guardians: ["Mei Chen", "David Chen"], emergency: "Mei Chen 555-0142", notes: "None" },
+      { id: "C-0003", name: "Sophia Patel", age: 5, room: "Kindergarten", guardians: ["Anita Patel", "Raj Patel"], emergency: "Anita Patel 555-0177", notes: "Asthma inhaler in bag" }
+    ];
+
+    const records = [
+      { recordId: "R-00001", childId: "C-0001", date: today, dropOffTime: "08:30", dropOffBy: "Sarah Watson", pickupTime: "", pickedUpBy: "", status: "Checked In" },
+      { recordId: "R-00002", childId: "C-0002", date: today, dropOffTime: "08:45", dropOffBy: "David Chen", pickupTime: "16:15", pickedUpBy: "Mei Chen", status: "Checked Out" }
+    ];
+
+    function nowTime() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      document.getElementById("attendanceView").style.display = tab === "attendance" ? "block" : "none";
+      document.getElementById("directoryView").style.display = tab === "directory" ? "block" : "none";
+      document.getElementById("statusFilter").style.display = tab === "attendance" ? "inline-block" : "none";
+      render();
+    }
+
+    function openModal(id) {
+      if (id === "dropOffModal") {
+        const sel = document.getElementById("dropChildId");
+        sel.innerHTML = children.map(c => `<option value="${c.id}">${c.id} — ${c.name} (${c.room})</option>`).join("");
+        document.getElementById("dropTime").value = nowTime();
+        document.getElementById("dropBy").value = "";
+        document.getElementById("dropOffError").style.display = "none";
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openPickup(childId) {
+      const child = children.find(c => c.id === childId);
+      if (!child) return;
+      document.getElementById("pickupChildId").value = child.id;
+      document.getElementById("pickupChildName").value = `${child.name} (${child.id})`;
+      document.getElementById("pickupAllowedList").value = child.guardians.join(", ");
+      document.getElementById("pickupTime").value = nowTime();
+      document.getElementById("pickupBy").value = "";
+      document.getElementById("pickupError").style.display = "none";
+      openModal("pickupModal");
+    }
+
+    function submitRegister() {
+      const name = document.getElementById("regName").value.trim();
+      if (!name) return;
+      const age = parseInt(document.getElementById("regAge").value || "0", 10);
+      const room = document.getElementById("regRoom").value.trim() || "General";
+      const guardians = document.getElementById("regGuardians").value.split(",").map(s => s.trim()).filter(Boolean);
+      const emergency = document.getElementById("regEmergency").value.trim();
+      const notes = document.getElementById("regNotes").value.trim();
+
+      const nextId = "C-" + String(children.length + 1).padStart(4, "0");
+      children.push({ id: nextId, name, age, room, guardians, emergency, notes });
+      closeModal("registerModal");
+      render();
+    }
+
+    function submitDropOff() {
+      const childId = document.getElementById("dropChildId").value;
+      const time = document.getElementById("dropTime").value || nowTime();
+      const by = document.getElementById("dropBy").value.trim();
+      const errEl = document.getElementById("dropOffError");
+
+      if (!by) {
+        errEl.textContent = "Please enter who is dropping off the child.";
+        errEl.style.display = "block";
+        return;
+      }
+      const alreadyIn = records.some(r => r.childId === childId && r.date === today && r.status === "Checked In");
+      if (alreadyIn) {
+        errEl.textContent = "This child is already checked in today.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      const nextRec = "R-" + String(records.length + 1).padStart(5, "0");
+      records.push({ recordId: nextRec, childId, date: today, dropOffTime: time, dropOffBy: by, pickupTime: "", pickedUpBy: "", status: "Checked In" });
+      closeModal("dropOffModal");
+      render();
+    }
+
+    function submitPickup() {
+      const childId = document.getElementById("pickupChildId").value;
+      const time = document.getElementById("pickupTime").value || nowTime();
+      const by = document.getElementById("pickupBy").value.trim();
+      const errEl = document.getElementById("pickupError");
+      const child = children.find(c => c.id === childId);
+
+      if (!child || !child.guardians.some(g => g.toLowerCase() === by.toLowerCase())) {
+        errEl.textContent = `SECURITY ALERT: "${by || "Unknown"}" is NOT on the authorized guardian list for ${child ? child.name : childId}.`;
+        errEl.style.display = "block";
+        return;
+      }
+
+      const rec = [...records].reverse().find(r => r.childId === childId && r.date === today && r.status === "Checked In");
+      if (rec) {
+        rec.pickupTime = time;
+        rec.pickedUpBy = by;
+        rec.status = "Checked Out";
+      }
+      closeModal("pickupModal");
+      render();
+    }
+
+    function exportCsv() {
+      const header = "record_id,child_id,date,drop_off_time,drop_off_by,pickup_time,picked_up_by,status\n";
+      const rows = records.map(r => `${r.recordId},${r.childId},${r.date},${r.dropOffTime},"${r.dropOffBy}",${r.pickupTime},"${r.pickedUpBy}",${r.status}`).join("\n");
+      const blob = new Blob([header + rows], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `daycare_attendance_${today}.csv`;
+      a.click();
+    }
+
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+
+      const todayRecords = records.filter(r => r.date === today);
+      const checkedInCount = todayRecords.filter(r => r.status === "Checked In").length;
+      const checkedOutCount = todayRecords.filter(r => r.status === "Checked Out").length;
+      const activeChildIds = new Set(todayRecords.map(r => r.childId));
+
+      document.getElementById("kpiTotal").textContent = children.length;
+      document.getElementById("kpiCheckedIn").textContent = checkedInCount;
+      document.getElementById("kpiCheckedOut").textContent = checkedOutCount;
+      document.getElementById("kpiPending").textContent = Math.max(0, children.length - activeChildIds.size);
+
+      // Attendance Table
+      const attBody = document.getElementById("attendanceBody");
+      const filteredRecs = todayRecords.filter(r => {
+        const child = children.find(c => c.id === r.childId);
+        const name = child ? child.name.toLowerCase() : "";
+        const matchQ = !q || name.includes(q) || r.childId.toLowerCase().includes(q) || r.dropOffBy.toLowerCase().includes(q) || r.pickedUpBy.toLowerCase().includes(q);
+        const matchS = statusFilter === "all" || r.status === statusFilter;
+        return matchQ && matchS;
+      });
+
+      attBody.innerHTML = filteredRecs.length ? filteredRecs.map(r => {
+        const child = children.find(c => c.id === r.childId) || { name: "Unknown", room: "-" };
+        const badge = r.status === "Checked In" ? `<span class="badge badge-in">Checked In</span>` : `<span class="badge badge-out">Checked Out</span>`;
+        const action = r.status === "Checked In"
+          ? `<button class="btn btn-primary btn-sm" onclick="openPickup('${r.childId}')">Check Out</button>`
+          : `<span style="color:var(--slate-500);font-size:12px;">Completed</span>`;
+        return `<tr>
+          <td><span class="child-id">${r.childId}</span></td>
+          <td><strong>${child.name}</strong></td>
+          <td>${child.room}</td>
+          <td>${r.dropOffTime}</td>
+          <td>${r.dropOffBy}</td>
+          <td>${r.pickupTime || "—"}</td>
+          <td>${r.pickedUpBy || "—"}</td>
+          <td>${badge}</td>
+          <td>${action}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="9" class="empty-state">No attendance records match your filter.</td></tr>`;
+
+      // Directory Table
+      const dirBody = document.getElementById("directoryBody");
+      const filteredChildren = children.filter(c => !q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.room.toLowerCase().includes(q));
+      dirBody.innerHTML = filteredChildren.length ? filteredChildren.map(c => `<tr>
+        <td><span class="child-id">${c.id}</span></td>
+        <td><strong>${c.name}</strong></td>
+        <td>${c.age}</td>
+        <td>${c.room}</td>
+        <td>${c.guardians.join(", ")}</td>
+        <td>${c.emergency}</td>
+        <td>${c.notes || "—"}</td>
+      </tr>`).join("") : `<tr><td colspan="7" class="empty-state">No children match your search.</td></tr>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
