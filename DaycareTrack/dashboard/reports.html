@@ -274,6 +274,9 @@
   </div>
 
   <script>
+    if (sessionStorage.getItem("daycaretrack_admin_auth") !== "true" && localStorage.getItem("daycaretrack_admin_auth") !== "true") {
+      window.location.href = "login.html";
+    }
     const CHILDREN_KEY = "daycaretrack_children";
     const RECORDS_KEY = "daycaretrack_records";
     const today = new Date().toISOString().slice(0, 10);

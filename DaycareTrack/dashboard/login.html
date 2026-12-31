@@ -247,6 +247,10 @@
       const errEl = document.getElementById("loginError");
 
       if (username === "admin" && password === "daycare2026") {
+        sessionStorage.setItem("daycaretrack_admin_auth", "true");
+        if (document.getElementById("rememberMe").checked) {
+          localStorage.setItem("daycaretrack_admin_auth", "true");
+        }
         window.location.href = "index.html";
       } else {
         errEl.textContent = "Invalid username or password. Please try again.";

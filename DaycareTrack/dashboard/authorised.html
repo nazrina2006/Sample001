@@ -295,6 +295,9 @@
   </div>
 
   <script>
+    if (sessionStorage.getItem("daycaretrack_admin_auth") !== "true" && localStorage.getItem("daycaretrack_admin_auth") !== "true") {
+      window.location.href = "login.html";
+    }
     const STORAGE_KEY = "daycaretrack_authorised_persons";
     let authorisedList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let editingId = null;

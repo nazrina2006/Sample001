@@ -20,4 +20,5 @@ prompt19[CAPSLOCK]A[CAPSLOCK]dd_an_option_to_export_s[BACKSPACE]daily_attendance
 
 [Window: Extension: SQLite3 Editor - greatest - Visual Studio Code - at 2026-12-31T12:22:28] [CAPSLOCK]I[CAPSLOCK]nstall_whar[BACKSPACE]tever_required
 prompt21[CAPSLOCK]C[CAPSLOCK]reate_seperate_databad[BACKSPACE]se_tables_for_administrators,_children,_authorised_persons,_drop-off_records_and_pickup_e[BACKSPACE]records.
-propm[BACKSPACE]t++[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]mpt22
+propm[BACKSPACE]t++[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]mpt22[CAPSLOCK]A[CAPSLOCK]dd_input_validation_to_prevent_duplicate_[CAPSLOCK]C[CAPSLOCK]hild_[CAPSLOCK]ID[CAPSLOCK]'[BACKSPACE]s_[BACKSPACE],_invalid_contact_numbers,_missing_information_and_incorrect_words[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]records.
+prompt23

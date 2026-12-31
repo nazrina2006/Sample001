@@ -462,6 +462,7 @@
       <span class="date-pill" id="todayDatePill"></span>
       <button class="btn btn-outline" onclick="openModal('dropOffModal')">+ Record Drop-Off</button>
       <button class="btn btn-primary" onclick="openModal('registerModal')">+ Register Child</button>
+      <button class="btn btn-outline" onclick="logout()">Sign Out</button>
     </div>
   </header>
 
@@ -677,6 +678,16 @@
   </div>
 
   <script>
+    if (sessionStorage.getItem("daycaretrack_admin_auth") !== "true" && localStorage.getItem("daycaretrack_admin_auth") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    function logout() {
+      sessionStorage.removeItem("daycaretrack_admin_auth");
+      localStorage.removeItem("daycaretrack_admin_auth");
+      window.location.href = "login.html";
+    }
+
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById("todayDatePill").textContent = "Today: " + today;
 
